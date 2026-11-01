@@ -82,9 +82,11 @@ def extract_pnl(path):
     for sheet, bu in (('ISI CON', 'ISI CON'), ('ISI BDS', 'ISI BDS')):
         ws = wb[sheet]
         hdr = None; prof_hdr = None
-        for i, row in enumerate(ws.iter_rows(min_row=1, max_row=120, max_col=2, values_only=True), 1):
-            if row[0] == 'Project Code' and hdr is None: hdr = i
-            if row[0] == 'Month' and row[1] == 'Planning $': prof_hdr = i
+        for i, row in enumerate(ws.iter_rows(min_row=1, max_row=300, max_col=2, values_only=True), 1):
+            a, b = str(row[0] or '').strip(), str(row[1] or '').strip()
+            if a.startswith('Project Code') and hdr is None: hdr = i
+            if a == 'Month' and b.startswith('Planning') and prof_hdr is None: prof_hdr = i
+        if not hdr or not prof_hdr: raise SystemExit(f'{sheet}: register or collection-profile header not found')
         h = list(next(ws.iter_rows(min_row=hdr, max_row=hdr, values_only=True)))
         mcols = [(j, ym(v)) for j, v in enumerate(h) if isinstance(v, datetime.datetime)]
         ar_cols = {k: h.index(k) for k in ('AR Not due', 'AR 1-30', 'AR 31-60', 'AR 61-90', 'AR >90')}
